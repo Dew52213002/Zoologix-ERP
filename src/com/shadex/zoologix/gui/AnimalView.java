@@ -1,0 +1,266 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
+ */
+package com.shadex.zoologix.gui;
+
+import com.formdev.flatlaf.FlatClientProperties;
+import com.shadex.zoologix.connection.MySQL;
+import static com.shadex.zoologix.gui.Dashboard.adddeathrecords;
+import static com.shadex.zoologix.gui.Dashboard.addexitandreturnrecords;
+import static com.shadex.zoologix.gui.Dashboard.breedingevents;
+import static com.shadex.zoologix.gui.Dashboard.feedSchedule;
+import static com.shadex.zoologix.gui.Dashboard.medicalHistory;
+import java.sql.ResultSet;
+import java.util.Vector;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author HP
+ */
+public class AnimalView extends javax.swing.JDialog {
+
+    private String animal1;
+
+    public AnimalView(java.awt.Frame parent, boolean modal, String animal1) {
+        super(parent, modal);
+        initComponents();
+        loadAnimal();
+        setPlaceholder();
+        setTableContentCenter();
+        this.animal1 = animal1;
+
+    }
+
+    private void setPlaceholder() {
+
+        jTextField4.putClientProperty("Jcomponent.roundRect", true);
+        jTextField4.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Animal Name here ...");
+        jTextField4.putClientProperty(FlatClientProperties.STYLE, "margin:0,10,0,10");
+        jTextField4.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+
+    }
+
+    private void loadAnimal() {
+        try {
+            String searchQuery = jTextField4.getText().trim().toLowerCase();
+
+            String query = "SELECT animal.id AS id,"
+                    + "animal.name AS name,"
+                    + "animal.scientific_name AS scientific_name,"
+                    + "animal.date_of_birth AS date_of_birth,"
+                    + "animal.animal_count AS animal_count,"
+                    + "enclosure.name AS enclosure_name,"
+                    + "health_status.status AS health_status,"
+                    + "gender.name AS gender_name,"
+                    + "native_region.name AS native_region_name,"
+                    + "animal_category.category AS category,"
+                    + "user.id AS user_id,"
+                    + "iucn_category.category AS iucn_category FROM `animal` "
+                    + "INNER JOIN `enclosure` ON `animal`.`enclosure_id` = `enclosure`.`id` "
+                    + "INNER JOIN `health_status` ON `animal`.`health_status_id` = `health_status`.`id` "
+                    + "INNER JOIN `gender` ON `animal`.`gender_id` = `gender`.`id` "
+                    + "INNER JOIN `native_region` ON `animal`.`native_region_id` = `native_region`.`id` "
+                    + "INNER JOIN `animal_category` ON `animal`.`animal_category_id` = `animal_category`.`id`"
+                    + "INNER JOIN `user` ON `animal`.`user_id` = `user`.`id` "
+                    + "INNER JOIN `iucn_category` ON `animal`.`iucn_category_id` = `iucn_category`.`id` WHERE LOWER(animal.name) LIKE '%" + searchQuery + "%' "
+                    + "UNION "
+                    + "SELECT offspring_born.id AS id,"
+                    + "offspring_born.name AS name,"
+                    + "offspring_born.scientific_name AS scientific_name,"
+                    + "offspring_born.date_of_birth AS date_of_birth,"
+                    + "offspring_born.animal_count AS animal_count,"
+                    + "enclosure.name AS enclosure_name,"
+                    + "health_status.status AS health_status,"
+                    + "gender.name AS gender_name,"
+                    + "native_region.name AS native_region_name,"
+                    + "animal_category.category AS category,"
+                    + "user.id AS user_id,"
+                    + "iucn_category.category AS iucn_category"
+                    + " FROM `offspring_born` "
+                    + "INNER JOIN `enclosure` ON `offspring_born`.`enclosure_id` = `enclosure`.`id` "
+                    + "INNER JOIN `health_status` ON `offspring_born`.`health_status_id` = `health_status`.`id` "
+                    + "INNER JOIN `gender` ON `offspring_born`.`gender_id` = `gender`.`id` "
+                    + "INNER JOIN `native_region` ON `offspring_born`.`native_region_id` = `native_region`.`id` "
+                    + "INNER JOIN `animal_category` ON `offspring_born`.`animal_category_id` = `animal_category`.`id` "
+                    + "INNER JOIN `user` ON `offspring_born`.`user_id` = `user`.`id` "
+                    + "INNER JOIN `iucn_category` ON `offspring_born`.`iucn_category_id` = `iucn_category`.`id` WHERE LOWER(offspring_born.name) LIKE '%" + searchQuery + "%'";
+
+            ResultSet resultSet = MySQL.executeSearch(query);
+
+            DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+            model.setRowCount(0);
+
+            while (resultSet.next()) {
+                Vector<String> vector = new Vector<>();
+                vector.add(resultSet.getString("id"));
+                vector.add(resultSet.getString("name"));
+                vector.add(resultSet.getString("scientific_name"));
+                vector.add(resultSet.getString("date_of_birth"));
+                vector.add(resultSet.getString("animal_count"));
+                vector.add(resultSet.getString("enclosure_name"));
+                vector.add(resultSet.getString("health_status"));
+                vector.add(resultSet.getString("gender_name"));
+                vector.add(resultSet.getString("native_region_name"));
+                vector.add(resultSet.getString("category"));
+                vector.add(resultSet.getString("iucn_category"));
+                vector.add(resultSet.getString("user_id"));
+                model.addRow(vector);
+            }
+            jTable1.setModel(model);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    //    placeHolders ------------------- Dewmini 
+    private void setTableContentCenter() {
+
+        DefaultTableCellRenderer render = new DefaultTableCellRenderer();
+        render.setHorizontalAlignment(SwingConstants.CENTER);
+
+        jTable1.setDefaultRenderer(Object.class, render);
+    }
+//    placeHolders ------------------- Dewmini 
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jTextField4 = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 51, 0)), "Animal View", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Arial Rounded MT Bold", 0, 20))); // NOI18N
+
+        jTable1.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Animal ID", "Name", "Scientific Name", "Date Of Birth", "Animal Count", "Enclosure Name", "Health Status", "Gender", "Native Region", "Category", "IUCN Category", "Keeper ID"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jTable1.setShowGrid(true);
+        jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTable1MouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(jTable1);
+
+        jTextField4.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jTextField4.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                jTextField4KeyReleased(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 877, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 355, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 252, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
+        if (evt.getClickCount() == 2) {
+
+            int row = jTable1.getSelectedRow();
+            String name = String.valueOf(jTable1.getValueAt(row, 1));
+            String id = String.valueOf(jTable1.getValueAt(row, 0));
+            String keeperId = String.valueOf(jTable1.getValueAt(row, 11));
+            if (animal1 == "Animal1") {
+                addexitandreturnrecords.setAnimalName(name);
+                addexitandreturnrecords.setAnimalID(id);
+                addexitandreturnrecords.setKeaperDetails(keeperId);
+            } else if (animal1 == "Animal2") {
+                addexitandreturnrecords.setAnimalName2(name);
+                addexitandreturnrecords.setAnimalID2(id);
+                addexitandreturnrecords.setKeaperDetails2(keeperId);
+            } else if (animal1 == "Animal3") {
+                adddeathrecords.setAnimalName(name);
+                adddeathrecords.setAnimalID(id);
+                adddeathrecords.setKeaperDetails(keeperId);
+            } else if (animal1 == "Animal4") {
+                breedingevents.setAnimalName(name);
+                breedingevents.setAnimalID(id);
+            } else if (animal1 == "Animal5") {
+                feedSchedule.setAnimalID(id);
+            } else if (animal1 == "Animal6") {
+                medicalHistory.setAnimalID(id);
+            }
+
+            this.dispose();
+
+        }
+    }//GEN-LAST:event_jTable1MouseClicked
+
+    private void jTextField4KeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextField4KeyReleased
+        loadAnimal();
+    }//GEN-LAST:event_jTextField4KeyReleased
+
+    /**
+     * @param args the command line arguments
+     */
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTextField jTextField4;
+    // End of variables declaration//GEN-END:variables
+
+}
